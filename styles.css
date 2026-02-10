@@ -3,7 +3,6 @@
 /* Hide original sidebar items to prevent flash of unstyled content (keep management section visible) */
 actions-workflow-list ul.ActionListWrap:not([data-af-processed]) > li[data-test-selector="workflow-rendered"],
 actions-workflow-list ul.ActionListWrap:not([data-af-processed]) > li[data-item-id="all_workflows"],
-actions-workflow-list ul.ActionListWrap:not([data-af-processed]) > li.ActionList-sectionDivider,
 actions-workflow-list ul.ActionListWrap:not([data-af-processed]) [data-target="nav-list-group.showMoreItem"] {
   display: none;
 }

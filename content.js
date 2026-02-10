@@ -95,6 +95,27 @@
     return allItems;
   }
 
+  // Find management-related elements (divider + section) as direct children of ul.
+  // The top-level ul has TWO <li> children with nav-list-group:
+  //   1. Workflows wrapper (h3="Workflows", hidden)
+  //   2. Management wrapper (h3="Management")
+  // We specifically match the one whose heading says "Management".
+  function getManagementElements(ul) {
+    const elements = [];
+    for (const child of Array.from(ul.children)) {
+      const title = child.querySelector && child.querySelector(".ActionList-sectionDivider-title");
+      if (title && title.textContent.trim() === "Management") {
+        const prev = child.previousElementSibling;
+        if (prev && prev.classList.contains("ActionList-sectionDivider")) {
+          elements.push(prev);
+        }
+        elements.push(child);
+        break;
+      }
+    }
+    return elements;
+  }
+
   function createStarSVG(filled) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("width", "16");
@@ -161,23 +182,6 @@
     return skeleton;
   }
 
-  // Extract management section (divider + items after it) from the ul
-  function extractManagementItems(ul) {
-    const items = [];
-    let pastDivider = false;
-    for (const child of Array.from(ul.children)) {
-      if (child.classList && child.classList.contains("ActionList-sectionDivider")) {
-        pastDivider = true;
-        items.push(child);
-        continue;
-      }
-      if (pastDivider) {
-        items.push(child);
-      }
-    }
-    return items;
-  }
-
   function buildGroupedUI(ul) {
     const allItems = Array.from(ul.querySelectorAll('li[data-test-selector="workflow-rendered"]'));
 
@@ -188,9 +192,6 @@
       const isActive = link && currentPath.startsWith(link.getAttribute("href"));
       li.classList.toggle("ActionListItem--navActive", isActive);
     }
-
-    // Preserve management section
-    const managementItems = extractManagementItems(ul);
 
     // Categorize workflows
     const groups = new Map();
@@ -285,16 +286,6 @@
       ul.appendChild(header);
       ul.appendChild(container);
       groupEls.push({ category: "Other", header, container, items: uncategorized });
-    }
-
-    // Re-add management section (skip duplicate dividers)
-    let dividerAdded = false;
-    for (const el of managementItems) {
-      if (el.classList.contains("ActionList-sectionDivider")) {
-        if (dividerAdded) continue;
-        dividerAdded = true;
-      }
-      ul.appendChild(el);
     }
 
     // Favorites logic
@@ -458,20 +449,21 @@
     btn.addEventListener("click", async (e) => {
       e.preventDefault();
       e.stopPropagation();
-      await processWorkflows(ul, true);
+      await processWorkflows(workflowList, ul, true);
     });
 
     target.appendChild(btn);
   }
 
   // Single entry point for loading workflows: handles first load, cache restore, and refresh
-  async function processWorkflows(ul, forceRefresh = false) {
+  async function processWorkflows(workflowList, ul, forceRefresh = false) {
     if (running) return;
     running = true;
     observer.disconnect();
 
-    // Preserve management section
-    const managementItems = extractManagementItems(ul);
+    // Detach management elements (divider + section) so they're never affected
+    const mgmtElements = getManagementElements(ul);
+    for (const el of mgmtElements) el.remove();
 
     // Clear cache on refresh
     if (forceRefresh) sessionStorage.removeItem(getCacheKey());
@@ -489,30 +481,18 @@
       ul.dataset.afProcessed = "true";
 
       if (cached) {
-        // Restore from cache
-        const toRemove = ul.querySelectorAll(
-          'li[data-test-selector="workflow-rendered"], li[data-item-id="all_workflows"], [data-target="nav-list-group.showMoreItem"]'
-        );
-        toRemove.forEach((el) => el.remove());
-
-        const divider = ul.querySelector("li.ActionList-sectionDivider");
+        // Restore from cache — just clear workflow items and rebuild
+        ul.innerHTML = "";
         for (const html of cached) {
           const tmp = document.createElement("div");
           tmp.innerHTML = html;
           const li = tmp.firstElementChild;
-          if (li) {
-            if (divider) {
-              ul.insertBefore(li, divider);
-            } else {
-              ul.appendChild(li);
-            }
-          }
+          if (li) ul.appendChild(li);
         }
       } else {
         // Fetch all pages
         const items = await fetchAllWorkflows();
         for (const item of items) ul.appendChild(item);
-        for (const el of managementItems) ul.appendChild(el);
 
         // Cache for SPA navigations
         const allItems = Array.from(ul.querySelectorAll('li[data-test-selector="workflow-rendered"]'));
@@ -523,6 +503,8 @@
     } catch (e) {
       console.error("[GH Tidy Actions] Error processing workflows:", e);
     } finally {
+      // Re-attach management elements at the end (after workflow groups)
+      for (const el of mgmtElements) ul.appendChild(el);
       if (skeleton) skeleton.remove();
       running = false;
       observer.observe(document.body, { childList: true, subtree: true });
@@ -540,7 +522,7 @@
 
     if (ul.dataset.afProcessed) return;
 
-    await processWorkflows(ul, false);
+    await processWorkflows(workflowList, ul, false);
     addRefreshButton(workflowList, ul);
   }
 
