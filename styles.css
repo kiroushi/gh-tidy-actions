@@ -1,0 +1,213 @@
+/* GH Actions Workflow Grouper */
+
+/* Hide original sidebar items to prevent flash of unstyled content (keep management section visible) */
+actions-workflow-list ul.ActionListWrap:not([data-af-processed]) > li[data-test-selector="workflow-rendered"],
+actions-workflow-list ul.ActionListWrap:not([data-af-processed]) > li[data-item-id="all_workflows"],
+actions-workflow-list ul.ActionListWrap:not([data-af-processed]) > li.ActionList-sectionDivider,
+actions-workflow-list ul.ActionListWrap:not([data-af-processed]) [data-target="nav-list-group.showMoreItem"] {
+  display: none;
+}
+
+/* Loading skeleton */
+.af-skeleton {
+  padding: 8px 0;
+}
+
+.af-skeleton-row {
+  height: 28px;
+  margin: 4px 0;
+  border-radius: 6px;
+  background: var(--bgColor-neutral-muted, var(--color-neutral-muted, rgba(128, 128, 128, 0.1)));
+  animation: af-pulse 1.5s ease-in-out infinite;
+}
+
+.af-skeleton-row:nth-child(odd) {
+  width: 100%;
+}
+
+.af-skeleton-row:nth-child(even) {
+  width: 75%;
+}
+
+@keyframes af-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.af-search {
+  padding: 8px 0;
+  margin-bottom: 4px;
+}
+
+.af-search-container {
+  position: relative;
+}
+
+.af-search-clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--fgColor-muted, var(--color-fg-muted));
+  border-radius: 0 6px 6px 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s ease;
+}
+
+.af-search-clear:hover {
+  color: var(--fgColor-default, var(--color-fg-default));
+}
+
+.af-search-container:has(.af-search-input:not(:placeholder-shown)) .af-search-clear {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.af-search-input {
+  width: 100%;
+  padding: 5px 28px 5px 12px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--fgColor-default, var(--color-fg-default));
+  background-color: var(--bgColor-default, var(--color-canvas-default));
+  border: 1px solid var(--borderColor-default, var(--color-border-default));
+  border-radius: 6px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.af-search-input:focus {
+  border-color: var(--focus-outlineColor, var(--color-accent-fg));
+  box-shadow: 0 0 0 3px var(--bgColor-accent-muted, rgba(31, 111, 200, 0.3));
+}
+
+.af-search-input::placeholder {
+  color: var(--fgColor-muted, var(--color-fg-muted));
+}
+
+.af-group-header {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px 6px 8px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fgColor-default, var(--color-fg-default));
+  border-radius: 6px;
+  margin: 2px 0;
+  gap: 8px;
+}
+
+.af-group-header:hover {
+  background-color: var(--bgColor-neutral-muted, var(--color-action-list-item-default-hover-bg));
+  color: var(--fgColor-default, var(--color-fg-default));
+}
+
+.af-group-header-chevron {
+  display: inline-flex;
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.af-group-header.af-collapsed .af-group-header-chevron {
+  transform: rotate(-90deg);
+}
+
+.af-group-header-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.af-group-header-count {
+  flex-shrink: 0;
+  font-weight: 400;
+  color: var(--fgColor-muted, var(--color-fg-muted));
+  font-size: 12px;
+}
+
+.af-group-items {
+  overflow: hidden;
+}
+
+.af-group-items.af-hidden {
+  display: none;
+}
+
+/* Tweak the items within groups to appear slightly indented */
+.af-group-items .ActionListItem .ActionListContent {
+  padding-left: 20px;
+}
+
+/* Refresh button */
+.af-refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--fgColor-muted, var(--color-fg-muted));
+  border-radius: 4px;
+  margin-left: 8px;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+.af-refresh-button:hover {
+  color: var(--fgColor-default, var(--color-fg-default));
+  background-color: var(--bgColor-neutral-muted, var(--color-action-list-item-default-hover-bg));
+}
+
+/* Star/favorite button */
+.af-star-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--fgColor-muted, var(--color-fg-muted));
+  border-radius: 6px;
+  flex-shrink: 0;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+.af-group-items .ActionListItem:hover .af-star-button,
+.af-star-button.af-starred {
+  opacity: 1;
+}
+
+.af-star-button:hover {
+  background-color: var(--bgColor-neutral-muted, var(--color-action-list-item-default-hover-bg));
+  color: var(--fgColor-default, var(--color-fg-default));
+}
+
+.af-star-button.af-starred {
+  color: var(--fgColor-attention, var(--color-attention-fg, #d29922));
+}
+
+.af-group-items .ActionListItem {
+  position: relative;
+}
