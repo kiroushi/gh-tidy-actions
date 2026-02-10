@@ -371,7 +371,8 @@
   }
 
   function createGroup(category, items, onFavoriteToggle) {
-    const collapsed = isCollapsed(category);
+    const hasActive = items.some((li) => li.classList.contains("ActionListItem--navActive"));
+    const collapsed = hasActive ? false : isCollapsed(category);
 
     const header = document.createElement("li");
     header.className = "af-group-header" + (collapsed ? " af-collapsed" : "");
